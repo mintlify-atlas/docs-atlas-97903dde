@@ -1,133 +1,73 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Backend Prueba Fullstack: Academic REST API"
+description: "A Spring Boot REST API for managing students, subjects, and grades. Fully containerized with Docker and PostgreSQL for zero-config deployment."
 ---
 
-## Setting up
+Backend Prueba Fullstack is a RESTful API built with Spring Boot 3 and PostgreSQL that provides full CRUD management for an academic domain — students (alumnos), subjects (materias), and grades (notas). The service runs entirely within Docker, requiring no local Java or database installation to get started.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get the API running locally in minutes using Docker Compose
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="API Reference" icon="code" href="/api/overview">
+    Explore all endpoints for students, subjects, and grades
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Configuration" icon="gear" href="/guides/configuration">
+    Learn how to configure environment variables and database settings
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Docker Guide" icon="docker" href="/guides/docker">
+    Understand the Docker setup, services, and deployment workflow
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What this API provides
 
-Everything you need to create world-class documentation.
+The API exposes three resources with full create, read, update, and delete operations:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Alumnos** — Student records with name, email, and date of birth
+- **Materias** — Academic subjects with a name, code, and credit count
+- **Notas** — Grade entries linking a student to a subject with a numeric value
 
-## Make your content agent ready
-
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
+<CardGroup cols={3}>
+  <Card title="Students" icon="user-graduate" href="/api/alumnos">
+    `GET /alumnos` · `POST /alumnos` · `PUT /alumnos/{id}` · `DELETE /alumnos/{id}`
   </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
+  <Card title="Subjects" icon="book" href="/api/materias">
+    `GET /materias` · `POST /materias` · `PUT /materias/{id}` · `DELETE /materias/{id}`
   </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
+  <Card title="Grades" icon="graduation-cap" href="/api/notas">
+    `GET /notas` · `POST /notas` · `PUT /notas/{id}` · `DELETE /notas/{id}`
   </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Getting started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/JuanSebax85/backend-prueba-fullstack.git
+    cd backend-prueba-fullstack
+    ```
+  </Step>
+  <Step title="Start the database">
+    ```bash
+    docker compose up -d db
+    ```
+  </Step>
+  <Step title="Restore the database backup">
+    ```bash
+    docker cp backup.dump postgres_db:/backup.dump
+    docker exec -it postgres_db psql -U postgres -d prueba -f /backup.dump
+    ```
+  </Step>
+  <Step title="Start the backend">
+    ```bash
+    docker compose up --build backend
+    ```
+    The API is now available at `http://localhost:8080`.
+  </Step>
+</Steps>
+
+<Note>
+  The API listens on port **8080** by default. See the [Quickstart](/quickstart) for a full walkthrough including your first API calls.
+</Note>

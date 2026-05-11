@@ -1,0 +1,343 @@
+---
+title: 'Students API — /alumnos endpoints reference'
+description: 'Complete reference for the /alumnos REST endpoints: list, create, retrieve, update, and delete student records in Backend Prueba Fullstack.'
+keywords: ['alumnos', 'students', 'rest api', 'spring boot', 'crud', 'endpoints', 'backend prueba fullstack']
+---
+
+The `/alumnos` resource manages student records. Each student has a unique auto-generated ID, a name, a surname, an email address, and a date of birth. All five CRUD operations are supported.
+
+---
+
+## GET /alumnos
+
+Returns all students in the database as a JSON array. The array is empty if no students have been created yet.
+
+**Response: `200 OK`**
+
+<ResponseField name="id" type="integer">
+  Unique identifier assigned by the database. Auto-generated.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Student's first name.
+</ResponseField>
+<ResponseField name="apellido" type="string">
+  Student's surname.
+</ResponseField>
+<ResponseField name="email" type="string">
+  Student's email address.
+</ResponseField>
+<ResponseField name="fechaNacimiento" type="string">
+  Date of birth in `YYYY-MM-DD` format.
+</ResponseField>
+
+**curl example**
+
+```bash
+curl http://localhost:8080/alumnos
+```
+
+**Example response**
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  },
+  {
+    "id": 2,
+    "nombre": "María",
+    "apellido": "López",
+    "email": "maria@example.com",
+    "fechaNacimiento": "1998-11-03"
+  }
+]
+```
+
+---
+
+## POST /alumnos
+
+Creates a new student. Any `id` value you include in the request body is ignored — the API forces the ID to `null` and lets the database assign one.
+
+**Request body**
+
+<ParamField body="nombre" type="string" required>
+  Student's first name.
+</ParamField>
+<ParamField body="apellido" type="string" required>
+  Student's surname.
+</ParamField>
+<ParamField body="email" type="string" required>
+  Student's email address.
+</ParamField>
+<ParamField body="fechaNacimiento" type="string" required>
+  Date of birth in `YYYY-MM-DD` format.
+</ParamField>
+
+**Response: `200 OK`** — the saved student object including the assigned `id`.
+
+<ResponseField name="id" type="integer">
+  Auto-generated identifier assigned by the database.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Student's first name.
+</ResponseField>
+<ResponseField name="apellido" type="string">
+  Student's surname.
+</ResponseField>
+<ResponseField name="email" type="string">
+  Student's email address.
+</ResponseField>
+<ResponseField name="fechaNacimiento" type="string">
+  Date of birth in `YYYY-MM-DD` format.
+</ResponseField>
+
+<Tip>
+  Do not include an `id` field in the request body. The API ignores it and always assigns a new ID automatically.
+</Tip>
+
+**curl example**
+
+```bash
+curl -X POST http://localhost:8080/alumnos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "nombre": "Juan",
+  "apellido": "García",
+  "email": "juan@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Juan",
+  "apellido": "García",
+  "email": "juan@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+---
+
+## GET /alumnos/{id}
+
+Returns a single student by their numeric ID.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the student to retrieve.
+</ParamField>
+
+**Response: `200 OK`** — the student object.
+
+<ResponseField name="id" type="integer">
+  Unique identifier.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Student's first name.
+</ResponseField>
+<ResponseField name="apellido" type="string">
+  Student's surname.
+</ResponseField>
+<ResponseField name="email" type="string">
+  Student's email address.
+</ResponseField>
+<ResponseField name="fechaNacimiento" type="string">
+  Date of birth in `YYYY-MM-DD` format.
+</ResponseField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No student exists with the given `id`. |
+
+**curl example**
+
+```bash
+curl http://localhost:8080/alumnos/1
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Juan",
+  "apellido": "García",
+  "email": "juan@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+---
+
+## PUT /alumnos/{id}
+
+Updates an existing student's fields. All four editable fields — `nombre`, `apellido`, `email`, and `fechaNacimiento` — are overwritten with the values from the request body.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the student to update.
+</ParamField>
+
+**Request body**
+
+<ParamField body="nombre" type="string" required>
+  Updated first name.
+</ParamField>
+<ParamField body="apellido" type="string" required>
+  Updated surname.
+</ParamField>
+<ParamField body="email" type="string" required>
+  Updated email address.
+</ParamField>
+<ParamField body="fechaNacimiento" type="string" required>
+  Updated date of birth in `YYYY-MM-DD` format.
+</ParamField>
+
+**Response: `200 OK`** — the updated student object.
+
+<ResponseField name="id" type="integer">
+  Unchanged unique identifier.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Updated first name.
+</ResponseField>
+<ResponseField name="apellido" type="string">
+  Updated surname.
+</ResponseField>
+<ResponseField name="email" type="string">
+  Updated email address.
+</ResponseField>
+<ResponseField name="fechaNacimiento" type="string">
+  Updated date of birth in `YYYY-MM-DD` format.
+</ResponseField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No student exists with the given `id`. |
+
+**curl example**
+
+```bash
+curl -X PUT http://localhost:8080/alumnos/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan Carlos",
+    "apellido": "García",
+    "email": "juancarlos@example.com",
+    "fechaNacimiento": "2000-05-15"
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "nombre": "Juan Carlos",
+  "apellido": "García",
+  "email": "juancarlos@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Juan Carlos",
+  "apellido": "García",
+  "email": "juancarlos@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+---
+
+## DELETE /alumnos/{id}
+
+Deletes a student by ID. Before deleting, the API checks whether any grades (`notas`) reference the student. If any grades exist, the request is rejected with `400 Bad Request`.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the student to delete.
+</ParamField>
+
+**Response: `204 No Content`** — the student was deleted. The response body is empty.
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No student exists with the given `id`. |
+| `400 Bad Request` | The student has one or more grades (`notas`) associated with them. |
+
+<Warning>
+  You cannot delete a student who has associated grades. You must delete all of that student's `notas` first, then retry the delete.
+
+  **Steps to resolve a 400:**
+  1. Fetch all grades: `GET /notas` and filter the response by `alumnoId`.
+  2. Delete each grade: `DELETE /notas/{id}` for every matching nota.
+  3. Retry the student delete: `DELETE /alumnos/{id}`.
+</Warning>
+
+**400 response body**
+
+```
+El alumno {nombre} {apellido} tiene notas registradas en el sistema
+```
+
+The student's actual first and last name are included in the message (e.g., `El alumno Juan García tiene notas registradas en el sistema`).
+
+**curl example**
+
+```bash
+curl -X DELETE http://localhost:8080/alumnos/1
+```
+
+**Successful response:** `204 No Content` with an empty body.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Materias reference" icon="book-open" href="/api/materias">
+    Endpoints for managing academic subjects.
+  </Card>
+  <Card title="Notas reference" icon="file-pen" href="/api/notas">
+    Endpoints for creating, reading, and deleting grades.
+  </Card>
+  <Card title="Error reference" icon="triangle-alert" href="/api/errors">
+    Full list of status codes and how to handle them.
+  </Card>
+  <Card title="API overview" icon="circle-info" href="/api/overview">
+    Base URL, authentication, CORS, and content type.
+  </Card>
+</CardGroup>

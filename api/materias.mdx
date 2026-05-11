@@ -1,0 +1,302 @@
+---
+title: 'Subjects API — /materias endpoints reference'
+description: 'Complete reference for the /materias REST endpoints: list, create, retrieve, update, and delete academic subjects in Backend Prueba Fullstack.'
+keywords: ['materias', 'subjects', 'rest api', 'spring boot', 'crud', 'endpoints', 'backend prueba fullstack']
+---
+
+The `/materias` resource manages academic subjects. Each subject has a unique auto-generated ID, a name, a unique code, and a credit value. All five CRUD operations are supported.
+
+---
+
+## GET /materias
+
+Returns all subjects in the database as a JSON array. The array is empty if no subjects have been created yet.
+
+**Response: `200 OK`**
+
+<ResponseField name="id" type="integer">
+  Unique identifier assigned by the database. Auto-generated.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Subject name.
+</ResponseField>
+<ResponseField name="codigo" type="string">
+  Subject code (e.g., `MAT101`).
+</ResponseField>
+<ResponseField name="creditos" type="integer">
+  Number of academic credits the subject is worth.
+</ResponseField>
+
+**curl example**
+
+```bash
+curl http://localhost:8080/materias
+```
+
+**Example response**
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "Matemáticas",
+    "codigo": "MAT101",
+    "creditos": 4
+  },
+  {
+    "id": 2,
+    "nombre": "Historia",
+    "codigo": "HIS201",
+    "creditos": 3
+  }
+]
+```
+
+---
+
+## POST /materias
+
+Creates a new subject. Any `id` value you include in the request body is ignored — the API forces the ID to `null` and lets the database assign one.
+
+**Request body**
+
+<ParamField body="nombre" type="string" required>
+  Subject name.
+</ParamField>
+<ParamField body="codigo" type="string" required>
+  Subject code (e.g., `MAT101`). Must be unique across all subjects.
+</ParamField>
+<ParamField body="creditos" type="integer" required>
+  Number of academic credits the subject is worth.
+</ParamField>
+
+**Response: `200 OK`** — the saved subject object including the assigned `id`.
+
+<ResponseField name="id" type="integer">
+  Auto-generated identifier assigned by the database.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Subject name.
+</ResponseField>
+<ResponseField name="codigo" type="string">
+  Subject code.
+</ResponseField>
+<ResponseField name="creditos" type="integer">
+  Number of academic credits.
+</ResponseField>
+
+<Tip>
+  Do not include an `id` field in the request body. The API ignores it and always assigns a new ID automatically.
+</Tip>
+
+**curl example**
+
+```bash
+curl -X POST http://localhost:8080/materias \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Matemáticas",
+    "codigo": "MAT101",
+    "creditos": 4
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "nombre": "Matemáticas",
+  "codigo": "MAT101",
+  "creditos": 4
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Matemáticas",
+  "codigo": "MAT101",
+  "creditos": 4
+}
+```
+
+---
+
+## GET /materias/{id}
+
+Returns a single subject by its numeric ID.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the subject to retrieve.
+</ParamField>
+
+**Response: `200 OK`** — the subject object.
+
+<ResponseField name="id" type="integer">
+  Unique identifier.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Subject name.
+</ResponseField>
+<ResponseField name="codigo" type="string">
+  Subject code.
+</ResponseField>
+<ResponseField name="creditos" type="integer">
+  Number of academic credits.
+</ResponseField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No subject exists with the given `id`. |
+
+**curl example**
+
+```bash
+curl http://localhost:8080/materias/1
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Matemáticas",
+  "codigo": "MAT101",
+  "creditos": 4
+}
+```
+
+---
+
+## PUT /materias/{id}
+
+Updates an existing subject's fields. All three editable fields — `nombre`, `codigo`, and `creditos` — are overwritten with the values from the request body.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the subject to update.
+</ParamField>
+
+**Request body**
+
+<ParamField body="nombre" type="string" required>
+  Updated subject name.
+</ParamField>
+<ParamField body="codigo" type="string" required>
+  Updated subject code.
+</ParamField>
+<ParamField body="creditos" type="integer" required>
+  Updated number of academic credits.
+</ParamField>
+
+**Response: `200 OK`** — the updated subject object.
+
+<ResponseField name="id" type="integer">
+  Unchanged unique identifier.
+</ResponseField>
+<ResponseField name="nombre" type="string">
+  Updated subject name.
+</ResponseField>
+<ResponseField name="codigo" type="string">
+  Updated subject code.
+</ResponseField>
+<ResponseField name="creditos" type="integer">
+  Updated number of academic credits.
+</ResponseField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No subject exists with the given `id`. |
+
+**curl example**
+
+```bash
+curl -X PUT http://localhost:8080/materias/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Matemáticas Avanzadas",
+    "codigo": "MAT102",
+    "creditos": 5
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "nombre": "Matemáticas Avanzadas",
+  "codigo": "MAT102",
+  "creditos": 5
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "nombre": "Matemáticas Avanzadas",
+  "codigo": "MAT102",
+  "creditos": 5
+}
+```
+
+---
+
+## DELETE /materias/{id}
+
+Deletes a subject by ID.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the subject to delete.
+</ParamField>
+
+**Response: `204 No Content`** — the subject was deleted. The response body is empty.
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `404 Not Found` | No subject exists with the given `id`. |
+
+<Note>
+  Unlike `DELETE /alumnos/{id}`, deleting a subject does not check for associated grades first. However, any grades (`notas`) that reference the deleted subject will become orphaned — those notas are automatically excluded from the `GET /notas` list response. Delete grades before deleting their subject to keep your data consistent.
+</Note>
+
+**curl example**
+
+```bash
+curl -X DELETE http://localhost:8080/materias/1
+```
+
+**Successful response:** `204 No Content` with an empty body.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Alumnos reference" icon="graduation-cap" href="/api/alumnos">
+    Endpoints for managing student records.
+  </Card>
+  <Card title="Notas reference" icon="file-pen" href="/api/notas">
+    Endpoints for creating, reading, and deleting grades.
+  </Card>
+  <Card title="Error reference" icon="triangle-alert" href="/api/errors">
+    Full list of status codes and how to handle them.
+  </Card>
+  <Card title="API overview" icon="circle-info" href="/api/overview">
+    Base URL, authentication, CORS, and content type.
+  </Card>
+</CardGroup>

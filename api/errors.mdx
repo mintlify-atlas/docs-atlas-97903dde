@@ -1,0 +1,145 @@
+---
+title: 'API Error Reference — Backend Prueba Fullstack'
+description: 'HTTP status codes returned by the Backend Prueba Fullstack API: when each code occurs, example response bodies, and how to handle errors correctly.'
+keywords: ['error handling', 'http status codes', '404', '400', '500', 'rest api', 'spring boot']
+---
+
+The Backend Prueba Fullstack API returns standard HTTP status codes. Most errors follow expected REST conventions, but the `/notas` resource has two cases where an unhandled `RuntimeException` causes a `500 Internal Server Error` instead of a structured `4xx` response.
+
+## Status codes
+
+### 200 OK
+
+Returned by successful `GET` and `PUT` requests. The response body contains the requested or updated resource.
+
+### 201 Created
+
+Returned by successful `POST` requests. The response body contains the newly created resource with its assigned `id`.
+
+### 204 No Content
+
+Returned by successful `DELETE` requests on `/alumnos/{id}` and `/materias/{id}`. The response body is empty.
+
+### 400 Bad Request
+
+Returned when you attempt to delete a student that has associated grades.
+
+**When it occurs:** `DELETE /alumnos/{id}` — the student has one or more Notas linked to them.
+
+**Response body:**
+
+```
+El alumno {nombre} {apellido} tiene notas registradas en el sistema
+```
+
+The message includes the student's first and last name dynamically (e.g., `El alumno Juan García tiene notas registradas en el sistema`).
+
+<Warning>
+You must delete all Notas belonging to a student before you can delete that student. Delete the grades first, then retry the delete on the student.
+</Warning>
+
+**Example — triggering a 400:**
+
+```bash
+curl -X DELETE http://localhost:8080/alumnos/1
+```
+
+If the student has associated grades, the response is:
+
+```
+HTTP/1.1 400 Bad Request
+
+El alumno Juan García tiene notas registradas en el sistema
+```
+
+**How to handle it:**
+
+1. List the student's grades: `GET /notas` and filter by `alumnoId`.
+2. Delete each Nota: `DELETE /notas/{id}` for each grade.
+3. Retry the student delete: `DELETE /alumnos/{id}`.
+
+### 404 Not Found
+
+Returned when an operation targets a resource ID that does not exist.
+
+**When it occurs:**
+
+| Endpoint | Operation |
+|----------|-----------|
+| `GET /alumnos/{id}` | Student ID not found |
+| `PUT /alumnos/{id}` | Student ID not found |
+| `DELETE /alumnos/{id}` | Student ID not found |
+| `GET /materias/{id}` | Subject ID not found |
+| `PUT /materias/{id}` | Subject ID not found |
+| `DELETE /materias/{id}` | Subject ID not found |
+
+The response body is empty (Spring Boot default `404` with no body).
+
+**Example — triggering a 404:**
+
+```bash
+curl -v http://localhost:8080/alumnos/999
+```
+
+Response:
+
+```
+HTTP/1.1 404 Not Found
+```
+
+### 500 Internal Server Error
+
+<Warning>
+This is a known limitation of the current implementation. The `/notas` resource does not handle missing IDs with a proper `404`. Instead, an unhandled `RuntimeException` is thrown, which Spring Boot maps to `500` by default.
+</Warning>
+
+**When it occurs:**
+
+| Endpoint | Condition |
+|----------|-----------|
+| `GET /notas/{id}` | Nota ID not found — throws `RuntimeException("Nota no encontrada")` |
+| `PUT /notas/{id}` | Nota ID not found — throws `RuntimeException("Nota no encontrada")` |
+| `DELETE /notas/{id}` | Nota ID not found — throws `RuntimeException("Nota no encontrada")` |
+
+**How to avoid it:**
+
+Before performing a `GET` or `DELETE` on a specific nota, confirm it exists. Fetch all notas with `GET /notas` and check that the target `id` is present in the response array before making the targeted request.
+
+```bash
+# Fetch all notas and verify the ID exists before deleting
+curl http://localhost:8080/notas
+```
+
+If the ID is present in the list, proceed with the targeted request:
+
+```bash
+curl -X DELETE http://localhost:8080/notas/1
+```
+
+## Summary table
+
+| Code | Meaning | Endpoints |
+|------|---------|-----------|
+| `200 OK` | Success | `GET`, `PUT` on all resources |
+| `201 Created` | Resource created | `POST /alumnos`, `POST /materias`, `POST /notas` |
+| `204 No Content` | Deleted successfully | `DELETE /alumnos/{id}`, `DELETE /materias/{id}` |
+| `400 Bad Request` | Cannot delete — linked grades exist | `DELETE /alumnos/{id}` |
+| `404 Not Found` | Resource not found | `GET`, `PUT`, `DELETE` on `/alumnos/{id}` and `/materias/{id}` |
+| `500 Internal Server Error` | Unhandled RuntimeException | `GET /notas/{id}`, `PUT /notas/{id}`, `DELETE /notas/{id}` |
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="API overview" icon="circle-info" href="/api/overview">
+    Base URL, authentication, CORS, and how to make requests.
+  </Card>
+  <Card title="Notas reference" icon="file-pen" href="/api/notas">
+    Endpoints for creating, reading, and deleting grades.
+  </Card>
+  <Card title="Alumnos reference" icon="graduation-cap" href="/api/alumnos">
+    Endpoints for managing student records.
+  </Card>
+  <Card title="Materias reference" icon="book-open" href="/api/materias">
+    Endpoints for managing academic subjects.
+  </Card>
+</CardGroup>

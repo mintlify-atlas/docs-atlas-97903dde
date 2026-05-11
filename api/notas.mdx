@@ -1,0 +1,450 @@
+---
+title: 'Grades API — /notas endpoints reference'
+description: 'Complete reference for the /notas REST endpoints: list, create, retrieve, update, and delete grade records linking students and subjects.'
+keywords: ['notas', 'grades', 'rest api', 'spring boot', 'crud', 'endpoints', 'notadto', 'backend prueba fullstack']
+---
+
+The `/notas` resource manages grade records. Each nota links one student (`alumno`) to one subject (`materia`) and records a numeric grade value. All five CRUD operations are supported.
+
+<Note>
+  **Request body and response shape differ.** When you create or update a nota, the request body uses a nested structure — the `alumno` and `materia` fields are objects containing only an `id`. When you read a nota (single or list), the response uses a flat `NotaDTO` that includes the student's name, surname, and the subject name directly in the response — no separate lookups needed.
+</Note>
+
+---
+
+## GET /notas
+
+Returns all valid grade records as a JSON array of `NotaDTO` objects. Records where the linked student or subject has been deleted (orphaned notas) are automatically filtered out and will not appear in this response.
+
+**Response: `200 OK`**
+
+<ResponseField name="id" type="integer">
+  Unique identifier of the grade record.
+</ResponseField>
+<ResponseField name="valor" type="number">
+  The numeric grade value.
+</ResponseField>
+<ResponseField name="alumnoId" type="integer">
+  ID of the student who received the grade.
+</ResponseField>
+<ResponseField name="alumnoNombre" type="string">
+  First name of the student.
+</ResponseField>
+<ResponseField name="alumnoApellido" type="string">
+  Surname of the student.
+</ResponseField>
+<ResponseField name="materiaId" type="integer">
+  ID of the subject the grade belongs to.
+</ResponseField>
+<ResponseField name="materiaNombre" type="string">
+  Name of the subject.
+</ResponseField>
+
+**curl example**
+
+```bash
+curl http://localhost:8080/notas
+```
+
+**Example response**
+
+```json
+[
+  {
+    "id": 1,
+    "valor": 8.5,
+    "alumnoId": 1,
+    "alumnoNombre": "Juan",
+    "alumnoApellido": "García",
+    "materiaId": 1,
+    "materiaNombre": "Matemáticas"
+  },
+  {
+    "id": 2,
+    "valor": 7.0,
+    "alumnoId": 2,
+    "alumnoNombre": "María",
+    "alumnoApellido": "López",
+    "materiaId": 2,
+    "materiaNombre": "Historia"
+  }
+]
+```
+
+---
+
+## POST /notas
+
+Creates a new grade record. The request body must reference an existing student and an existing subject by their IDs. Any `id` value in the request body is auto-assigned by the database.
+
+**Request body**
+
+<ParamField body="valor" type="number" required>
+  The numeric grade value (e.g., `8.5`).
+</ParamField>
+<ParamField body="fechaRegistro" type="string" required>
+  Date the grade was recorded, in `YYYY-MM-DD` format.
+</ParamField>
+<ParamField body="alumno" type="object" required>
+  Reference to the student receiving the grade. Must contain an existing student `id`.
+  <Expandable title="properties">
+    <ParamField body="id" type="integer" required>
+      The ID of an existing student (`alumno`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="materia" type="object" required>
+  Reference to the subject the grade belongs to. Must contain an existing subject `id`.
+  <Expandable title="properties">
+    <ParamField body="id" type="integer" required>
+      The ID of an existing subject (`materia`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+**Response: `200 OK`** — the saved `Nota` entity (not a `NotaDTO`). The nested `alumno` and `materia` objects are returned as-is from the database.
+
+<ResponseField name="id" type="integer">
+  Auto-generated identifier assigned by the database.
+</ResponseField>
+<ResponseField name="valor" type="number">
+  The numeric grade value.
+</ResponseField>
+<ResponseField name="fechaRegistro" type="string">
+  Date the grade was recorded, in `YYYY-MM-DD` format.
+</ResponseField>
+<ResponseField name="alumno" type="object">
+  The full alumno entity linked to this grade.
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Student ID.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Student's first name.
+    </ResponseField>
+    <ResponseField name="apellido" type="string">
+      Student's surname.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      Student's email address.
+    </ResponseField>
+    <ResponseField name="fechaNacimiento" type="string">
+      Student's date of birth in `YYYY-MM-DD` format.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="materia" type="object">
+  The full materia entity linked to this grade.
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Subject ID.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Subject name.
+    </ResponseField>
+    <ResponseField name="codigo" type="string">
+      Subject code.
+    </ResponseField>
+    <ResponseField name="creditos" type="integer">
+      Number of academic credits.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+**curl example**
+
+```bash
+curl -X POST http://localhost:8080/notas \
+  -H "Content-Type: application/json" \
+  -d '{
+    "valor": 8.5,
+    "fechaRegistro": "2024-06-10",
+    "alumno": { "id": 1 },
+    "materia": { "id": 1 }
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "valor": 8.5,
+  "fechaRegistro": "2024-06-10",
+  "alumno": { "id": 1 },
+  "materia": { "id": 1 }
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "valor": 8.5,
+  "fechaRegistro": "2024-06-10",
+  "alumno": {
+    "id": 1,
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  },
+  "materia": {
+    "id": 1,
+    "nombre": "Matemáticas",
+    "codigo": "MAT101",
+    "creditos": 4
+  }
+}
+```
+
+---
+
+## GET /notas/{id}
+
+Returns a single grade record by its numeric ID. The response is a flat `NotaDTO`, not the nested `Nota` entity.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the grade record to retrieve.
+</ParamField>
+
+**Response: `200 OK`** — a flat `NotaDTO`.
+
+<ResponseField name="id" type="integer">
+  Unique identifier of the grade record.
+</ResponseField>
+<ResponseField name="valor" type="number">
+  The numeric grade value.
+</ResponseField>
+<ResponseField name="alumnoId" type="integer">
+  ID of the student who received the grade.
+</ResponseField>
+<ResponseField name="alumnoNombre" type="string">
+  First name of the student.
+</ResponseField>
+<ResponseField name="alumnoApellido" type="string">
+  Surname of the student.
+</ResponseField>
+<ResponseField name="materiaId" type="integer">
+  ID of the subject the grade belongs to.
+</ResponseField>
+<ResponseField name="materiaNombre" type="string">
+  Name of the subject.
+</ResponseField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `500 Internal Server Error` | No nota exists with the given `id`. The controller throws an unhandled `RuntimeException("Nota no encontrada")`. |
+
+<Warning>
+  A missing nota returns `500 Internal Server Error`, not `404`. Before requesting a specific nota by ID, confirm it exists by fetching `GET /notas` and verifying the `id` is present in the response array.
+</Warning>
+
+**curl example**
+
+```bash
+curl http://localhost:8080/notas/1
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "valor": 8.5,
+  "alumnoId": 1,
+  "alumnoNombre": "Juan",
+  "alumnoApellido": "García",
+  "materiaId": 1,
+  "materiaNombre": "Matemáticas"
+}
+```
+
+---
+
+## PUT /notas/{id}
+
+Updates an existing grade record. The request body uses the same nested structure as `POST /notas` — `alumno` and `materia` are objects with an `id`. The fields `valor`, `alumno`, and `materia` are overwritten.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the grade record to update.
+</ParamField>
+
+**Request body**
+
+<ParamField body="valor" type="number" required>
+  Updated numeric grade value.
+</ParamField>
+<ParamField body="alumno" type="object" required>
+  Updated reference to the student. Must contain an existing student `id`.
+  <Expandable title="properties">
+    <ParamField body="id" type="integer" required>
+      The ID of an existing student (`alumno`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+<ParamField body="materia" type="object" required>
+  Updated reference to the subject. Must contain an existing subject `id`.
+  <Expandable title="properties">
+    <ParamField body="id" type="integer" required>
+      The ID of an existing subject (`materia`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `500 Internal Server Error` | No nota exists with the given `id`. The controller throws an unhandled `RuntimeException("Nota no encontrada")`. |
+
+**Response: `200 OK`** — the updated `Nota` entity with nested `alumno` and `materia` objects.
+
+<ResponseField name="id" type="integer">
+  Unchanged unique identifier.
+</ResponseField>
+<ResponseField name="valor" type="number">
+  Updated numeric grade value.
+</ResponseField>
+<ResponseField name="fechaRegistro" type="string">
+  Date the grade was recorded, in `YYYY-MM-DD` format.
+</ResponseField>
+<ResponseField name="alumno" type="object">
+  The updated alumno entity linked to this grade.
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Student ID.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Student's first name.
+    </ResponseField>
+    <ResponseField name="apellido" type="string">
+      Student's surname.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      Student's email address.
+    </ResponseField>
+    <ResponseField name="fechaNacimiento" type="string">
+      Student's date of birth in `YYYY-MM-DD` format.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="materia" type="object">
+  The updated materia entity linked to this grade.
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Subject ID.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Subject name.
+    </ResponseField>
+    <ResponseField name="codigo" type="string">
+      Subject code.
+    </ResponseField>
+    <ResponseField name="creditos" type="integer">
+      Number of academic credits.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+**curl example**
+
+```bash
+curl -X PUT http://localhost:8080/notas/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "valor": 9.0,
+    "alumno": { "id": 1 },
+    "materia": { "id": 2 }
+  }'
+```
+
+**Example request body**
+
+```json
+{
+  "valor": 9.0,
+  "alumno": { "id": 1 },
+  "materia": { "id": 2 }
+}
+```
+
+**Example response**
+
+```json
+{
+  "id": 1,
+  "valor": 9.0,
+  "fechaRegistro": "2024-06-10",
+  "alumno": {
+    "id": 1,
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  },
+  "materia": {
+    "id": 2,
+    "nombre": "Historia",
+    "codigo": "HIS201",
+    "creditos": 3
+  }
+}
+```
+
+---
+
+## DELETE /notas/{id}
+
+Deletes a grade record by ID.
+
+**Path parameters**
+
+<ParamField path="id" type="integer" required>
+  The unique identifier of the grade record to delete.
+</ParamField>
+
+**Response: `200 OK`** — the grade was deleted. The response body is empty.
+
+**Error cases**
+
+| Status | Condition |
+|--------|-----------|
+| `500 Internal Server Error` | No nota exists with the given `id`. The controller throws an unhandled `RuntimeException("Nota no encontrada")`. |
+
+<Warning>
+  A missing nota returns `500 Internal Server Error`, not `404`. Before deleting a nota by ID, confirm it exists by fetching `GET /notas` and verifying the `id` is present in the response array.
+</Warning>
+
+**curl example**
+
+```bash
+curl -X DELETE http://localhost:8080/notas/1
+```
+
+**Successful response:** `200 OK` with an empty body.
+
+---
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="Alumnos reference" icon="graduation-cap" href="/api/alumnos">
+    Endpoints for managing student records.
+  </Card>
+  <Card title="Materias reference" icon="book-open" href="/api/materias">
+    Endpoints for managing academic subjects.
+  </Card>
+  <Card title="Error reference" icon="triangle-alert" href="/api/errors">
+    Full list of status codes, including the 500 behaviour on notas.
+  </Card>
+  <Card title="API overview" icon="circle-info" href="/api/overview">
+    Base URL, authentication, CORS, and content type.
+  </Card>
+</CardGroup>

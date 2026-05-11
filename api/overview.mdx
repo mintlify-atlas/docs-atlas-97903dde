@@ -1,0 +1,143 @@
+---
+title: 'API Reference — Backend Prueba Fullstack'
+description: 'Complete reference for the Backend Prueba Fullstack REST API: base URL, resources, response shapes, CORS, and how to make your first request.'
+keywords: ['rest api', 'spring boot', 'alumnos', 'materias', 'notas', 'base url', 'json', 'cors']
+---
+
+The Backend Prueba Fullstack API is a REST API running on Spring Boot 3. It exposes three resources — students, subjects, and grades — over plain HTTP with no authentication required. All request and response bodies use JSON.
+
+## Base URL
+
+```
+http://localhost:8080
+```
+
+All endpoints are relative to this base URL. The server must be running locally (via Docker Compose or directly with Maven) before making requests.
+
+## Authentication
+
+<Note>
+No authentication is required. All endpoints are open. You do not need API keys, tokens, or credentials.
+</Note>
+
+## Content type
+
+Set `Content-Type: application/json` on all `POST` and `PUT` requests. `GET` and `DELETE` requests do not require a body.
+
+## Resources
+
+The API exposes three top-level resources:
+
+<CardGroup cols={2}>
+  <Card title="Alumnos" icon="graduation-cap" href="/api/alumnos">
+    Student records. Create, read, update, and delete students by ID. Each student has a name, surname, email, and date of birth.
+  </Card>
+  <Card title="Materias" icon="book-open" href="/api/materias">
+    Academic subjects. Each subject has a name, a unique code, and a credit value.
+  </Card>
+  <Card title="Notas" icon="file-pen" href="/api/notas">
+    Grades that link one student to one subject. Responses use a DTO that includes the alumno and materia details inline.
+  </Card>
+</CardGroup>
+
+## HTTP methods
+
+| Method | Purpose |
+|--------|---------|
+| `GET` | Read a resource or list all resources |
+| `POST` | Create a new resource |
+| `PUT` | Update an existing resource by ID |
+| `DELETE` | Remove a resource by ID |
+
+## Response shapes
+
+### Alumno
+
+```json
+{
+  "id": 1,
+  "nombre": "Juan",
+  "apellido": "García",
+  "email": "juan@example.com",
+  "fechaNacimiento": "2000-05-15"
+}
+```
+
+### Materia
+
+```json
+{
+  "id": 1,
+  "nombre": "Matemáticas",
+  "codigo": "MAT101",
+  "creditos": 4
+}
+```
+
+### Nota (NotaDTO)
+
+Nota responses use a DTO that flattens the related alumno and materia into the same object rather than nesting them. You do not need to make separate requests to resolve the student or subject name.
+
+```json
+{
+  "id": 1,
+  "valor": 8.5,
+  "alumnoId": 1,
+  "alumnoNombre": "Juan",
+  "alumnoApellido": "García",
+  "materiaId": 1,
+  "materiaNombre": "Matemáticas"
+}
+```
+
+## Pagination
+
+<Note>
+This API does not implement pagination. All list endpoints return the complete collection in a single array. Plan accordingly if the dataset is large.
+</Note>
+
+## Rate limiting
+
+There is no rate limiting on any endpoint.
+
+## CORS
+
+The API allows cross-origin requests from `http://localhost:3000`. The following methods and headers are permitted:
+
+- Methods: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`
+- Headers: all headers allowed (`*`)
+
+If your frontend runs on a different origin, you will need to update the CORS configuration in the source code before making cross-origin requests.
+
+## Making a request
+
+The example below fetches all students:
+
+```bash
+curl http://localhost:8080/alumnos
+```
+
+To create a new student:
+
+```bash
+curl -X POST http://localhost:8080/alumnos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  }'
+```
+
+<Tip>
+You do not need to provide an `id` field in `POST` requests. The API ignores any `id` value you send and assigns one automatically.
+</Tip>
+
+## Error handling
+
+The API returns standard HTTP status codes. Some error conditions — particularly on the `/notas` resource — result in `500 Internal Server Error` rather than a structured `4xx` response.
+
+<Card title="Error reference" icon="triangle-alert" href="/api/errors">
+  Full list of status codes, when each one occurs, and how to handle them.
+</Card>

@@ -1,0 +1,65 @@
+{
+  "projectType": "api-service",
+  "projectName": "Backend Prueba Fullstack",
+  "projectDescription": "A RESTful API built with Spring Boot and PostgreSQL for managing students, subjects, and grades in an academic context, fully containerized with Docker.",
+  "theme": "luma",
+  "primaryColor": "#3B6BDF",
+  "lightColor": "#EEF3FD",
+  "darkColor": "#1E3A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/configuration", "guides/database", "guides/docker"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api/overview", "api/errors"]
+          },
+          {
+            "group": "Endpoints",
+            "pages": ["api/alumnos", "api/materias", "api/notas"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Full CRUD REST API for students (Alumnos), subjects (Materias), and grades (Notas)",
+    "Spring Boot 3 with Spring Data JPA for ORM",
+    "PostgreSQL database with referential integrity enforcement",
+    "Docker & Docker Compose for zero-config deployment",
+    "CORS configuration for frontend integration (localhost:3000)",
+    "DTO pattern for flattened grade responses",
+    "Environment variable-driven database configuration"
+  ],
+  "publicApiSurface": [
+    "GET /alumnos",
+    "POST /alumnos",
+    "GET /alumnos/{id}",
+    "PUT /alumnos/{id}",
+    "DELETE /alumnos/{id}",
+    "GET /materias",
+    "POST /materias",
+    "GET /materias/{id}",
+    "PUT /materias/{id}",
+    "DELETE /materias/{id}",
+    "GET /notas",
+    "POST /notas",
+    "GET /notas/{id}",
+    "PUT /notas/{id}",
+    "DELETE /notas/{id}"
+  ]
+}

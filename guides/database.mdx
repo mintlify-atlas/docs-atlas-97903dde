@@ -1,0 +1,126 @@
+---
+title: 'Database guide for Backend Prueba Fullstack'
+description: 'Explore the PostgreSQL schema, table relationships, referential integrity rules, and how to connect, query, and restore data for Backend Prueba Fullstack.'
+keywords: ['PostgreSQL', 'schema', 'alumnos', 'materias', 'notas', 'foreign key', 'backup', 'restore']
+---
+
+The backend uses a PostgreSQL 15 database named `prueba`. Hibernate manages the schema automatically on startup, creating or updating the three core tables — `alumnos`, `materias`, and `notas` — to match the entity definitions in the application.
+
+## Schema overview
+
+### alumnos
+
+Stores student records.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` | Primary key, auto-generated |
+| `nombre` | `varchar` | First name |
+| `apellido` | `varchar` | Last name |
+| `email` | `varchar` | Email address |
+| `fecha_nacimiento` | `date` | Date of birth |
+
+### materias
+
+Stores course (subject) records.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` | Primary key, auto-generated |
+| `nombre` | `varchar` | Course name |
+| `codigo` | `varchar` | Course code |
+| `creditos` | `integer` | Credit value |
+
+### notas
+
+Stores grade records. Each nota links one alumno to one materia.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `bigint` | Primary key, auto-generated |
+| `valor` | `double precision` | Grade value |
+| `fecha_registro` | `date` | Date the grade was recorded |
+| `alumno_id` | `bigint` | Foreign key → `alumnos.id` |
+| `materia_id` | `bigint` | Foreign key → `materias.id` |
+
+## Referential integrity
+
+The `notas` table has foreign key constraints on both `alumno_id` and `materia_id`. This enforces referential integrity at the database level:
+
+- A nota cannot reference an alumno or materia that does not exist.
+- Attempting to delete an alumno or materia that still has associated notas will fail with a foreign key violation.
+
+<Warning>
+You must delete all related notas before deleting an alumno or a materia. Failure to do so will result in a constraint violation error and the delete will be rejected by the database.
+</Warning>
+
+The safe deletion order is:
+
+1. Delete notas that reference the target alumno or materia.
+2. Delete the alumno or materia.
+
+## Connecting to the database
+
+To open an interactive PostgreSQL session inside the running container:
+
+```bash
+docker exec -it postgres_db psql -U postgres -d prueba
+```
+
+This drops you into a `psql` shell connected to the `prueba` database as the `postgres` user.
+
+## Viewing existing data
+
+Once connected, run standard SQL queries to inspect the data:
+
+```sql
+SELECT * FROM alumnos;
+SELECT * FROM materias;
+SELECT * FROM notas;
+```
+
+<Tip>
+Use `\dt` in the `psql` shell to list all tables, and `\d tablename` to inspect column definitions and constraints.
+</Tip>
+
+## Restoring a backup dump
+
+<Steps>
+  <Step title="Copy the dump file into the container">
+    ```bash
+    docker cp backup.dump postgres_db:/backup.dump
+    ```
+    This places the dump file inside the running `postgres_db` container at `/backup.dump`.
+  </Step>
+  <Step title="Run the restore command">
+    ```bash
+    docker exec -it postgres_db psql -U postgres -d prueba -f /backup.dump
+    ```
+    PostgreSQL reads the SQL file and executes all statements against the `prueba` database.
+  </Step>
+</Steps>
+
+<Note>
+If the dump contains `CREATE TABLE` statements and the tables already exist, you may see errors for duplicate objects. To restore cleanly, either drop the existing tables first or use a dump format that includes `DROP TABLE IF EXISTS` statements.
+</Note>
+
+## Schema auto-management
+
+The application is configured with:
+
+```properties application.properties
+spring.jpa.hibernate.ddl-auto=update
+```
+
+On every startup, Hibernate compares the current database schema against the JPA entity definitions and applies any differences. New tables and columns are created automatically; existing data is preserved. Columns removed from entities are left in place and must be dropped manually if no longer needed.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration guide" icon="sliders" href="/guides/configuration">
+    Set the database connection variables and understand connection pool settings.
+  </Card>
+  <Card title="Docker deployment" icon="docker" href="/guides/docker">
+    Start the database service and run the full stack with Docker Compose.
+  </Card>
+</CardGroup>

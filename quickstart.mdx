@@ -1,81 +1,168 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: 'Quickstart: Run the API and Make Your First Call'
+description: 'Run the Backend Prueba Fullstack API with Docker Compose, restore the database, and make your first curl requests to students, subjects, and grades.'
+keywords: ['quickstart', 'docker compose', 'curl', 'spring boot', 'postgresql', 'alumnos', 'notas', 'setup']
 ---
 
-## Get started in three steps
+This guide takes you from zero to a working API call. You only need Docker and Docker Compose installed — no Java or Maven required on your local machine. By the end, you will have the API running and have created your first student, subject, and grade records.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) installed and running.
+- A copy of the repository cloned locally.
+- The `backup.dump` file provided with the project (used to seed the database).
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Setup
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/JuanSebax85/backend-prueba-fullstack.git
+    cd backend-prueba-fullstack
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Start the database">
+    Start only the PostgreSQL service first so it is ready before the backend tries to connect.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash
+    docker compose up -d db
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    The service is named `db` in `docker-compose.yml` and runs PostgreSQL 15. The container will be accessible as `postgres_db` on the internal Docker network.
 
-### Step 3: Go live
+    <Note>
+      Wait a few seconds after this command before moving on. PostgreSQL needs a moment to initialise before it accepts connections.
+    </Note>
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Restore the database backup">
+    Copy the dump file into the running container and restore it:
 
-## Next steps
+    ```bash
+    docker cp backup.dump postgres_db:/backup.dump
+    docker exec -it postgres_db psql -U postgres -d prueba -f /backup.dump
+    ```
 
-Now that you have your docs running, explore these key features:
+    The first command places `backup.dump` inside the container. The second runs `psql` to execute the dump against the `prueba` database using the `postgres` user.
+  </Step>
 
-<CardGroup cols={2}>
+  <Step title="Build and start the backend">
+    ```bash
+    docker compose up --build backend
+    ```
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+    The `--build` flag forces Docker to rebuild the backend image from source. You only need this flag the first time, or after making changes to the source code.
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+    Watch the logs until you see Spring Boot report that the application has started. The server binds to port `8080`.
+  </Step>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+  <Step title="Verify the API is running">
+    In a new terminal, send a request to the students endpoint:
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+    ```bash
+    curl http://localhost:8080/alumnos
+    ```
 
-</CardGroup>
+    A `200 OK` response with a JSON array confirms the API is up. An empty array (`[]`) is expected if the database was restored without student records.
+  </Step>
+</Steps>
+
+## First API calls
+
+With the API running, try the following examples to create and retrieve records.
+
+### Students (Alumnos)
+
+<CodeGroup>
+
+```bash List all students
+curl http://localhost:8080/alumnos
+```
+
+```bash Create a student
+curl -X POST http://localhost:8080/alumnos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan",
+    "apellido": "García",
+    "email": "juan@example.com",
+    "fechaNacimiento": "2000-05-15"
+  }'
+```
+
+</CodeGroup>
+
+A successful `POST /alumnos` returns the created Alumno object with its generated `id`. You will need this `id` when creating a Nota.
+
+### Subjects (Materias)
+
+<CodeGroup>
+
+```bash List all subjects
+curl http://localhost:8080/materias
+```
+
+```bash Create a subject
+curl -X POST http://localhost:8080/materias \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Matemáticas",
+    "codigo": "MAT101",
+    "creditos": 4
+  }'
+```
+
+</CodeGroup>
+
+### Grades (Notas)
+
+To create a Nota you must reference an existing Alumno and an existing Materia by their `id` values.
+
+<CodeGroup>
+
+```bash List all grades
+curl http://localhost:8080/notas
+```
+
+```bash Create a grade
+curl -X POST http://localhost:8080/notas \
+  -H "Content-Type: application/json" \
+  -d '{
+    "valor": 8.5,
+    "fechaRegistro": "2024-03-01",
+    "alumno": { "id": 1 },
+    "materia": { "id": 1 }
+  }'
+```
+
+</CodeGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Replace `"id": 1` with the actual IDs returned when you created the Alumno and Materia in the previous steps.
 </Note>
+
+## Referential integrity
+
+The API enforces referential integrity at the controller level. If you try to delete an Alumno that has one or more associated Notas, the API returns `400 Bad Request` and does not delete the record.
+
+<Warning>
+  To delete an Alumno, first delete all Notas that reference that Alumno. The same rule applies to Materias — you cannot delete a Materia that is referenced by existing Notas.
+</Warning>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn about the data model, architecture, and design choices behind the API.
+  </Card>
+  <Card title="Configuration guide" icon="sliders" href="/guides/configuration">
+    Customise environment variables, database settings, and CORS configuration.
+  </Card>
+  <Card title="API reference — Alumnos" icon="graduation-cap" href="/api/alumnos">
+    Full endpoint reference for student records.
+  </Card>
+  <Card title="API overview" icon="layout-list" href="/api/overview">
+    Understand base URL, response formats, and error codes.
+  </Card>
+</CardGroup>
